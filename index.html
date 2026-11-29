@@ -430,7 +430,7 @@
       </div>
     </section>
 
-    <!-- 6. DUPLICATE-SAFE RSVP & HOLOGRAPHIC VIP PASS -->
+    <!-- 6. LIVE FIREBASE-TRACKED RSVP & HOLOGRAPHIC VIP PASS -->
     <section id="rsvp-section" class="card-surface border-2 border-amber-400/55 rounded-3xl p-6">
       <div class="text-center mb-5">
         <span class="bg-amber-400/20 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -533,7 +533,6 @@
         <p id="goal-status" class="text-xs text-slate-300 mt-0.5">Swipe up on the ball (or tap a corner) to score!</p>
       </div>
 
-      <!-- Striker Name & Live Streak Counters -->
       <div class="flex items-center gap-2 bg-slate-950/90 p-2.5 rounded-2xl border border-slate-800">
         <input type="text" id="strikerName" maxlength="20" placeholder="Enter your name..." oninput="saveStrikerName()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none" />
         <div class="text-center px-2.5 py-1 bg-emerald-950/90 border border-emerald-500/40 rounded-xl shrink-0">
@@ -546,21 +545,16 @@
         </div>
       </div>
 
-      <!-- Interactive Stadium Pitch (Swipe-Enabled) -->
       <div id="pitch-touch-zone" class="relative pitch-grass border-2 border-white/50 rounded-2xl h-48 max-w-sm mx-auto overflow-hidden flex flex-col justify-between p-3 select-none touch-none shadow-inner">
-        <!-- Stadium Floodlight Glow -->
         <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/15 to-transparent pointer-events-none"></div>
 
-        <!-- Goal Frame & Rippling Net -->
         <div id="goal-net" class="goal-net-mesh w-[86%] mx-auto h-16 border-x-4 border-t-4 border-white rounded-t-lg relative flex items-end justify-center pb-1 shadow-lg">
-          <!-- Diving Goalkeeper -->
           <div id="goalie-wrap" class="flex flex-col items-center">
             <span class="text-2xl leading-none drop-shadow">🧤</span>
             <span class="bg-amber-400 text-slate-950 text-[8px] font-extrabold px-1.5 rounded uppercase tracking-tighter">GK</span>
           </div>
         </div>
 
-        <!-- Penalty Spot & Swipeable Soccer Ball -->
         <div class="relative flex flex-col items-center justify-end pb-1">
           <div class="w-16 h-6 border-2 border-white/30 rounded-full absolute bottom-1 pointer-events-none"></div>
           <div id="soccer-ball" class="text-4xl cursor-grab active:cursor-grabbing drop-shadow-lg z-10">⚽</div>
@@ -568,14 +562,12 @@
         </div>
       </div>
 
-      <!-- Quick-Tap Target Corners -->
       <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto">
         <button onclick="shootPenalty('left', -72, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↖ Top Left</button>
         <button onclick="shootPenalty('center', 0, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">⬆ Center</button>
         <button onclick="shootPenalty('right', 72, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↗ Top Right</button>
       </div>
 
-      <!-- Live Shared Golden Boot Top 5 Leaderboard -->
       <div class="bg-slate-950/90 border border-amber-400/35 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
@@ -606,17 +598,21 @@
     <span class="text-xs text-slate-400 mt-1">Tap anywhere to close</span>
   </div>
 
-  <!-- HOST RSVP DASHBOARD MODAL -->
+  <!-- LIVE HOST RSVP DASHBOARD MODAL -->
   <div id="hostModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-display font-bold text-xl text-white">📋 Saved RSVPs (Local)</h3>
+        <div>
+          <h3 class="font-display font-bold text-xl text-white">📋 Live Host RSVP Tracker</h3>
+          <p id="rsvpSummaryStats" class="text-[11px] font-bold text-emerald-400 mt-0.5">Loading guest list...</p>
+        </div>
         <button onclick="closeHostModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div id="rsvpListContainer" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
       <div class="flex gap-2">
+        <button onclick="openHostModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold py-2.5 px-3 rounded-xl text-xs">🔄 Refresh</button>
         <button onclick="exportCSV()" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Export CSV</button>
-        <button onclick="closeHostModal()" class="flex-1 bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">Close</button>
+        <button onclick="closeHostModal()" class="bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs">Close</button>
       </div>
     </div>
   </div>
@@ -627,8 +623,10 @@
   </div>
 
   <script>
-    /* --- FIREBASE REALTIME LEADERBOARD CONFIG --- */
-    const FIREBASE_DB_URL = 'https://atharva-bday-7-default-rtdb.firebaseio.com/leaderboard.json';
+    /* --- FIREBASE REALTIME DATABASE ENDPOINTS --- */
+    const FIREBASE_BASE = 'https://atharva-bday-7-default-rtdb.firebaseio.com';
+    const LEADERBOARD_DB_URL = `${FIREBASE_BASE}/leaderboard.json`;
+    const RSVPS_DB_URL = `${FIREBASE_BASE}/rsvps.json`;
 
     /* --- BACKGROUND SMACKDOWN MUSIC & STADIUM CHIMES --- */
     let soundEnabled = true;
@@ -1099,7 +1097,7 @@
 
     async function fetchLeaderboard(manual = false) {
       try {
-        const res = await fetch(FIREBASE_DB_URL);
+        const res = await fetch(LEADERBOARD_DB_URL);
         if (!res.ok) throw new Error('Network error');
         const data = await res.json();
         const list = data ? Object.values(data) : [];
@@ -1116,7 +1114,7 @@
     async function syncScoreToFirebase(playerName, streak) {
       if (streak <= 0) return;
       const safeKey = playerName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 24) || 'guest';
-      const playerUrl = `https://atharva-bday-7-default-rtdb.firebaseio.com/leaderboard/${safeKey}.json`;
+      const playerUrl = `${FIREBASE_BASE}/leaderboard/${safeKey}.json`;
       try {
         const existingRes = await fetch(playerUrl);
         const existing = existingRes.ok ? await existingRes.json() : null;
@@ -1200,7 +1198,6 @@
       }, 420);
     }
 
-    // Touch Flick / Swipe-to-Shoot on the Pitch
     let pitchStartX = 0;
     let pitchStartY = 0;
     const pitchZone = document.getElementById('pitch-touch-zone');
@@ -1231,7 +1228,7 @@
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    /* --- COPY, CALENDAR & DUPLICATE-SAFE RSVP --- */
+    /* --- COPY, CALENDAR & LIVE FIREBASE RSVP TRACKING --- */
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -1304,7 +1301,22 @@
       fetchLeaderboard(false);
     });
 
-    function submitRSVP(e) {
+    async function syncRSVPToFirebase(entry, prevName = null) {
+      const safeKey = entry.name.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 32) || 'guest';
+      try {
+        if (prevName && prevName.toLowerCase() !== entry.name.toLowerCase()) {
+          const oldKey = prevName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 32);
+          await fetch(`${FIREBASE_BASE}/rsvps/${oldKey}.json`, { method: 'DELETE' });
+        }
+        await fetch(`${FIREBASE_BASE}/rsvps/${safeKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...entry, updatedAt: Date.now() })
+        });
+      } catch (err) {}
+    }
+
+    async function submitRSVP(e) {
       e.preventDefault();
       const btn = document.getElementById('rsvpSubmitBtn');
       const name = document.getElementById('guestName').value.trim();
@@ -1315,40 +1327,40 @@
       btn.disabled = true;
       btn.textContent = '⏳ Sending RSVP to Ashish & Shweta...';
 
-      setTimeout(() => {
-        const entry = { name, status, count, wish, timestamp: new Date().toLocaleString() };
-        const existingList = JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
-        const prevMine = JSON.parse(localStorage.getItem('atharva7_my_rsvp') || 'null');
+      const entry = { name, status, count, wish, timestamp: new Date().toLocaleString() };
+      const existingList = JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
+      const prevMine = JSON.parse(localStorage.getItem('atharva7_my_rsvp') || 'null');
 
-        const matchIdx = existingList.findIndex(item =>
-          (prevMine && item.name.toLowerCase() === prevMine.name.toLowerCase()) ||
-          item.name.toLowerCase() === name.toLowerCase()
-        );
+      const matchIdx = existingList.findIndex(item =>
+        (prevMine && item.name.toLowerCase() === prevMine.name.toLowerCase()) ||
+        item.name.toLowerCase() === name.toLowerCase()
+      );
 
-        let isUpdated = false;
-        if (matchIdx !== -1) {
-          existingList[matchIdx] = entry;
-          isUpdated = true;
-        } else {
-          existingList.push(entry);
-        }
+      let isUpdated = false;
+      if (matchIdx !== -1) {
+        existingList[matchIdx] = entry;
+        isUpdated = true;
+      } else {
+        existingList.push(entry);
+      }
 
-        localStorage.setItem('atharva7_rsvps', JSON.stringify(existingList));
-        localStorage.setItem('atharva7_my_rsvp', JSON.stringify(entry));
-        if (!document.getElementById('strikerName').value.trim()) {
-          document.getElementById('strikerName').value = name;
-          saveStrikerName();
-        }
+      localStorage.setItem('atharva7_rsvps', JSON.stringify(existingList));
+      localStorage.setItem('atharva7_my_rsvp', JSON.stringify(entry));
+      if (!document.getElementById('strikerName').value.trim()) {
+        document.getElementById('strikerName').value = name;
+        saveStrikerName();
+      }
 
-        btn.disabled = false;
-        btn.textContent = '🚀 Send RSVP & Unlock VIP Ticket';
-        renderVIPPass(entry, isUpdated);
+      await syncRSVPToFirebase(entry, prevMine ? prevMine.name : null);
 
-        playFanfare();
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 90, spread: 80, gravity: 0.75, origin: { y: 0.6 } });
-        }
-      }, 600);
+      btn.disabled = false;
+      btn.textContent = '🚀 Send RSVP & Unlock VIP Ticket';
+      renderVIPPass(entry, isUpdated);
+
+      playFanfare();
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 80, gravity: 0.75, origin: { y: 0.6 } });
+      }
     }
 
     function editExistingRSVP(e) {
@@ -1365,22 +1377,44 @@
       document.getElementById('rsvpForm').classList.remove('hidden');
     }
 
-    function openHostModal(e) {
+    let cachedLiveRSVPs = [];
+
+    async function openHostModal(e) {
       if (e) e.stopPropagation();
-      const list = JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
+      const modal = document.getElementById('hostModal');
       const container = document.getElementById('rsvpListContainer');
+      const statsEl = document.getElementById('rsvpSummaryStats');
+      modal.classList.remove('hidden');
+      container.innerHTML = '<p class="text-slate-400 text-center py-4">Fetching live RSVPs from Firebase...</p>';
+
+      let list = [];
+      try {
+        const res = await fetch(RSVPS_DB_URL);
+        if (!res.ok) throw new Error('Fetch failed');
+        const data = await res.json();
+        list = data ? Object.values(data) : [];
+        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      } catch (err) {
+        list = JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
+      }
+
+      cachedLiveRSVPs = list;
+      const attendingRows = list.filter(r => r.status === 'Yes');
+      const totalHeadcount = attendingRows.reduce((sum, r) => sum + (parseInt(r.count, 10) || 5), 0);
+      statsEl.textContent = `${attendingRows.length} Families Confirmed • ~${totalHeadcount} Total Guests`;
+
       container.innerHTML = list.length === 0
-        ? '<p class="text-slate-400 text-center py-4">No RSVPs recorded on this browser yet.</p>'
+        ? '<p class="text-slate-400 text-center py-4">No RSVPs recorded yet.</p>'
         : list.map(r => `
           <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
             <div class="flex justify-between font-bold text-white">
               <span>${r.name}</span>
               <span class="${r.status === 'Yes' ? 'text-emerald-400' : 'text-rose-400'}">${r.status} (${r.count})</span>
             </div>
-            ${r.wish ? `<p class="text-slate-400 mt-1 italic">"${r.wish}"</p>` : ''}
+            ${r.wish ? `<p class="text-slate-300 mt-1 italic">"${r.wish}"</p>` : ''}
+            <div class="text-[10px] text-slate-500 mt-1">${r.timestamp || ''}</div>
           </div>
         `).join('');
-      document.getElementById('hostModal').classList.remove('hidden');
     }
 
     function closeHostModal() {
@@ -1388,7 +1422,7 @@
     }
 
     function exportCSV() {
-      const list = JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
+      const list = cachedLiveRSVPs.length ? cachedLiveRSVPs : JSON.parse(localStorage.getItem('atharva7_rsvps') || '[]');
       if (!list.length) return showToast('No RSVPs to export yet');
       const rows = [['Name', 'Attending', 'Count', 'Wish', 'Time'], ...list.map(r => [r.name, r.status, r.count, r.wish, r.timestamp])];
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
