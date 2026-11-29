@@ -116,9 +116,35 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Penalty Shootout Ball */
-    #soccer-ball { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-    #goalie { transition: transform 0.4s ease-out; }
+    /* 60fps Hardware-Accelerated Penalty Pitch */
+    .pitch-grass {
+      background: repeating-linear-gradient(
+        0deg,
+        #064e3b 0px,
+        #064e3b 18px,
+        #065f46 18px,
+        #065f46 36px
+      );
+    }
+    .goal-net-mesh {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px);
+      background-size: 10px 10px;
+      transition: transform 0.25s ease-out;
+      will-change: transform;
+    }
+    .net-ripple {
+      transform: scale(1.06) translateY(-3px);
+    }
+    #soccer-ball {
+      transition: transform 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.15);
+      will-change: transform;
+    }
+    #goalie-wrap {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950" onclick="spawnClickSparkle(event)">
@@ -151,7 +177,6 @@
   <div id="envelope-overlay" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-5 bg-slate-950">
     <div class="max-w-md w-full perspective-1200">
       <div class="envelope-box rounded-3xl p-7 text-center relative overflow-hidden">
-        <!-- Decorative Corner Balloons -->
         <span class="absolute top-3 left-4 text-2xl opacity-75 balloon-1 pointer-events-none">🎈</span>
         <span class="absolute top-3 right-4 text-2xl opacity-75 balloon-2 pointer-events-none">🎈</span>
 
@@ -334,7 +359,6 @@
         <span id="timeline-counter" class="text-xs font-bold text-blue-200 bg-slate-950/80 px-2.5 py-1 rounded-full border border-blue-400/30">Age 0</span>
       </div>
 
-      <!-- Interactive Year Selector Pills -->
       <div id="timeline-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button onclick="selectMilestone(0, event)" class="ms-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 transition">Age 0</button>
         <button onclick="selectMilestone(1, event)" class="ms-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 transition">1 Yr</button>
@@ -345,14 +369,11 @@
         <button onclick="selectMilestone(6, event)" class="ms-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900/90 text-amber-300 border border-amber-400/50 transition">7ᵗʰ 🔒</button>
       </div>
 
-      <!-- Milestone Viewer Card -->
       <div id="timeline-touch-zone" class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[4/5] border border-slate-800 select-none touch-pan-y">
-        <!-- Photo View (Milestones 0-5) -->
         <div id="timeline-photo-wrap" class="w-full h-full">
           <img id="timeline-img" src="./be237819-2ed1-49a0-9060-69a8e4adbf4e.jpeg" loading="lazy" alt="Atharva Milestone" onclick="openLightbox('timeline')" class="w-full h-full object-cover object-top transition-opacity duration-300 cursor-zoom-in" />
         </div>
 
-        <!-- Mystery 7th Birthday Card (Milestone 6) -->
         <div id="timeline-mystery-wrap" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950">
           <div class="w-20 h-20 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-4xl mb-4 shadow-lg">
             🎂
@@ -368,7 +389,6 @@
           </p>
         </div>
 
-        <!-- Prev / Next Milestone Controls -->
         <button onclick="changeMilestone(-1, event)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-950/80 border border-white/20 text-white font-bold flex items-center justify-center hover:bg-amber-400 hover:text-slate-950 transition shadow-lg">
           ‹
         </button>
@@ -376,7 +396,6 @@
           ›
         </button>
 
-        <!-- Caption Bar -->
         <div id="timeline-caption-bar" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent p-4">
           <span id="timeline-badge" class="bg-blue-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider">👶 Age 0 • Newborn</span>
           <h3 id="timeline-title" class="font-display font-bold text-xl text-white mt-1">Day 1: Welcome to the World!</h3>
@@ -504,29 +523,72 @@
       </div>
     </section>
 
-    <!-- 7. 1-TAP WORLD CUP PENALTY KICK MINI-GAME -->
-    <section class="card-surface border-2 border-emerald-400/40 rounded-3xl p-5 text-center">
-      <span class="bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-        ⚽ Kids' Fun Zone
-      </span>
-      <h2 class="font-display font-bold text-2xl text-white mt-2">Score a Birthday Goal for Atharva!</h2>
-      <p id="goal-status" class="text-xs text-slate-300 mt-1 mb-4">Pick a corner to shoot past the keeper!</p>
+    <!-- 7. WORLD CUP PENALTY SHOOTOUT (SWIPE-TO-SHOOT + LIVE FIREBASE LEADERBOARD) -->
+    <section class="card-surface border-2 border-emerald-400/45 rounded-3xl p-5 space-y-4">
+      <div class="text-center">
+        <span class="bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+          ⚽ Sudden-Death Shootout • Miss = Reset!
+        </span>
+        <h2 class="font-display font-bold text-2xl text-white mt-1.5">Atharva's World Cup Challenge</h2>
+        <p id="goal-status" class="text-xs text-slate-300 mt-0.5">Swipe up on the ball (or tap a corner) to score!</p>
+      </div>
 
-      <div class="relative bg-emerald-950 border-2 border-white/40 rounded-2xl h-36 max-w-xs mx-auto overflow-hidden flex flex-col justify-between p-3">
-        <div class="w-4/5 mx-auto h-12 border-x-4 border-t-4 border-white/80 rounded-t-lg relative flex items-center justify-center bg-white/5">
-          <span id="goalie" class="text-2xl select-none">🧤</span>
+      <!-- Striker Name & Live Streak Counters -->
+      <div class="flex items-center gap-2 bg-slate-950/90 p-2.5 rounded-2xl border border-slate-800">
+        <input type="text" id="strikerName" maxlength="20" placeholder="Enter your name..." oninput="saveStrikerName()" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none" />
+        <div class="text-center px-2.5 py-1 bg-emerald-950/90 border border-emerald-500/40 rounded-xl shrink-0">
+          <div id="goal-counter" class="font-display font-extrabold text-lg text-emerald-400 leading-none">0</div>
+          <div class="text-[9px] font-bold uppercase text-slate-400">Streak</div>
         </div>
-        <div class="flex justify-center pb-1">
-          <span id="soccer-ball" class="text-3xl select-none">⚽</span>
+        <div class="text-center px-2.5 py-1 bg-amber-950/60 border border-amber-500/40 rounded-xl shrink-0">
+          <div id="best-counter" class="font-display font-extrabold text-lg text-amber-400 leading-none">0</div>
+          <div class="text-[9px] font-bold uppercase text-slate-400">Best</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 max-w-xs mx-auto mt-4">
-        <button onclick="shootPenalty('left', event)" class="bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↖ Left</button>
-        <button onclick="shootPenalty('center', event)" class="bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">⬆ Center</button>
-        <button onclick="shootPenalty('right', event)" class="bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↗ Right</button>
+      <!-- Interactive Stadium Pitch (Swipe-Enabled) -->
+      <div id="pitch-touch-zone" class="relative pitch-grass border-2 border-white/50 rounded-2xl h-48 max-w-sm mx-auto overflow-hidden flex flex-col justify-between p-3 select-none touch-none shadow-inner">
+        <!-- Stadium Floodlight Glow -->
+        <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/15 to-transparent pointer-events-none"></div>
+
+        <!-- Goal Frame & Rippling Net -->
+        <div id="goal-net" class="goal-net-mesh w-[86%] mx-auto h-16 border-x-4 border-t-4 border-white rounded-t-lg relative flex items-end justify-center pb-1 shadow-lg">
+          <!-- Diving Goalkeeper -->
+          <div id="goalie-wrap" class="flex flex-col items-center">
+            <span class="text-2xl leading-none drop-shadow">🧤</span>
+            <span class="bg-amber-400 text-slate-950 text-[8px] font-extrabold px-1.5 rounded uppercase tracking-tighter">GK</span>
+          </div>
+        </div>
+
+        <!-- Penalty Spot & Swipeable Soccer Ball -->
+        <div class="relative flex flex-col items-center justify-end pb-1">
+          <div class="w-16 h-6 border-2 border-white/30 rounded-full absolute bottom-1 pointer-events-none"></div>
+          <div id="soccer-ball" class="text-4xl cursor-grab active:cursor-grabbing drop-shadow-lg z-10">⚽</div>
+          <span class="text-[10px] font-bold text-white/75 mt-1 tracking-wide">↑ Flick ball toward goal or tap below</span>
+        </div>
       </div>
-      <div class="mt-2 text-[11px] font-bold text-emerald-300">Goals Scored: <span id="goal-counter">0</span></div>
+
+      <!-- Quick-Tap Target Corners -->
+      <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto">
+        <button onclick="shootPenalty('left', -72, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↖ Top Left</button>
+        <button onclick="shootPenalty('center', 0, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">⬆ Center</button>
+        <button onclick="shootPenalty('right', 72, event)" class="bg-slate-800 hover:bg-emerald-600 active:scale-95 border border-slate-600 text-white font-bold text-xs py-2.5 rounded-xl transition">↗ Top Right</button>
+      </div>
+
+      <!-- Live Shared Golden Boot Top 5 Leaderboard -->
+      <div class="bg-slate-950/90 border border-amber-400/35 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <span>🏆 Live Golden Boot Top 5</span>
+          </span>
+          <button onclick="fetchLeaderboard(true)" class="text-[10px] font-bold text-slate-400 hover:text-amber-300 transition">
+            🔄 Refresh
+          </button>
+        </div>
+        <div id="leaderboard-list" class="space-y-1.5 text-xs">
+          <p class="text-slate-400 text-center py-2">Loading live scores...</p>
+        </div>
+      </div>
     </section>
 
     <footer class="text-center text-xs text-slate-500 pt-2 pb-8 space-y-2">
@@ -565,7 +627,10 @@
   </div>
 
   <script>
-    /* --- BACKGROUND SMACKDOWN MUSIC & CHIMES --- */
+    /* --- FIREBASE REALTIME LEADERBOARD CONFIG --- */
+    const FIREBASE_DB_URL = 'https://atharva-bday-7-default-rtdb.firebaseio.com/leaderboard.json';
+
+    /* --- BACKGROUND SMACKDOWN MUSIC & STADIUM CHIMES --- */
     let soundEnabled = true;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const bgMusicTrack = document.getElementById('bgMusicTrack');
@@ -592,6 +657,11 @@
       playTone(659.25, 'triangle', 0.2, 0.11);
       playTone(783.99, 'triangle', 0.2, 0.22);
       playTone(1046.50, 'triangle', 0.5, 0.33);
+    }
+
+    function playKickSound() {
+      playTone(145, 'sine', 0.14, 0);
+      playTone(95, 'triangle', 0.16, 0.03);
     }
 
     function toggleSound(e) {
@@ -990,48 +1060,163 @@
     }
     renderCandles();
 
-    /* --- 1-TAP WORLD CUP PENALTY KICK MINI-GAME --- */
-    let goalsScored = 0;
+    /* --- SWIPE-TO-SHOOT PENALTY SHOOTOUT & LIVE FIREBASE LEADERBOARD --- */
+    let currentStreak = 0;
+    let personalBest = parseInt(localStorage.getItem('atharva7_best_streak') || '0', 10);
     let isShooting = false;
 
-    function shootPenalty(dir, e) {
+    function getStrikerName() {
+      const inputVal = document.getElementById('strikerName').value.trim();
+      if (inputVal) return inputVal;
+      const rsvpMine = JSON.parse(localStorage.getItem('atharva7_my_rsvp') || 'null');
+      return rsvpMine ? rsvpMine.name : 'Guest Striker';
+    }
+
+    function saveStrikerName() {
+      const val = document.getElementById('strikerName').value.trim();
+      localStorage.setItem('atharva7_striker_name', val);
+    }
+
+    function renderLeaderboardList(entries) {
+      const container = document.getElementById('leaderboard-list');
+      if (!entries || entries.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-2">No goals scored yet — be #1 on the board!</p>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+      container.innerHTML = entries.slice(0, 5).map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-900/90 px-3 py-2 rounded-xl border ${idx === 0 ? 'border-amber-400/50' : 'border-slate-800'}">
+          <div class="flex items-center gap-2 truncate pr-2">
+            <span class="text-sm">${medals[idx] || '⚽'}</span>
+            <span class="font-bold text-white truncate">${item.name}</span>
+          </div>
+          <span class="font-display font-extrabold text-sm ${idx === 0 ? 'text-amber-300' : 'text-emerald-400'} shrink-0">
+            ${item.streak} ${item.streak === 1 ? 'Goal' : 'Goals'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    async function fetchLeaderboard(manual = false) {
+      try {
+        const res = await fetch(FIREBASE_DB_URL);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        const list = data ? Object.values(data) : [];
+        list.sort((a, b) => b.streak - a.streak);
+        localStorage.setItem('atharva7_cached_lb', JSON.stringify(list));
+        renderLeaderboardList(list);
+        if (manual) showToast('🏆 Leaderboard updated!');
+      } catch (e) {
+        const cached = JSON.parse(localStorage.getItem('atharva7_cached_lb') || '[]');
+        renderLeaderboardList(cached);
+      }
+    }
+
+    async function syncScoreToFirebase(playerName, streak) {
+      if (streak <= 0) return;
+      const safeKey = playerName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 24) || 'guest';
+      const playerUrl = `https://atharva-bday-7-default-rtdb.firebaseio.com/leaderboard/${safeKey}.json`;
+      try {
+        const existingRes = await fetch(playerUrl);
+        const existing = existingRes.ok ? await existingRes.json() : null;
+        if (!existing || streak > existing.streak) {
+          await fetch(playerUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: playerName, streak, updatedAt: Date.now() })
+          });
+        }
+        await fetchLeaderboard(false);
+      } catch (e) {
+        const cached = JSON.parse(localStorage.getItem('atharva7_cached_lb') || '[]');
+        const idx = cached.findIndex(x => x.name.toLowerCase() === playerName.toLowerCase());
+        if (idx !== -1) {
+          cached[idx].streak = Math.max(cached[idx].streak, streak);
+        } else {
+          cached.push({ name: playerName, streak });
+        }
+        cached.sort((a, b) => b.streak - a.streak);
+        localStorage.setItem('atharva7_cached_lb', JSON.stringify(cached));
+        renderLeaderboardList(cached);
+      }
+    }
+
+    function shootPenalty(zone, exactX = 0, e = null) {
       if (e) e.stopPropagation();
       if (isShooting) return;
       isShooting = true;
+      playKickSound();
 
-      const dirs = ['left', 'center', 'right'];
-      const goalieChoice = dirs[Math.floor(Math.random() * dirs.length)];
+      const zones = ['left', 'center', 'right'];
+      const goalieZone = zones[Math.floor(Math.random() * zones.length)];
       const ball = document.getElementById('soccer-ball');
-      const goalie = document.getElementById('goalie');
+      const goalieWrap = document.getElementById('goalie-wrap');
+      const net = document.getElementById('goal-net');
       const status = document.getElementById('goal-status');
 
-      const xOffset = dir === 'left' ? '-65px' : dir === 'right' ? '65px' : '0px';
-      const goalieX = goalieChoice === 'left' ? '-55px' : goalieChoice === 'right' ? '55px' : '0px';
+      const ballX = exactX !== 0 ? exactX : (zone === 'left' ? -72 : zone === 'right' ? 72 : 0);
+      const goalieX = goalieZone === 'left' ? -68 : goalieZone === 'right' ? 68 : 0;
+      const spinDeg = ballX < 0 ? -360 : ballX > 0 ? 360 : 180;
 
-      ball.style.transform = `translate(${xOffset}, -68px) scale(0.75)`;
-      goalie.style.transform = `translateX(${goalieX})`;
+      ball.style.transform = `translate3d(${ballX}px, -96px, 0) scale(0.62) rotate(${spinDeg}deg)`;
+      goalieWrap.style.transform = `translate3d(${goalieX}px, ${goalieZone !== 'center' ? '-6px' : '0px'}, 0) rotate(${goalieZone === 'left' ? -28 : goalieZone === 'right' ? 28 : 0}deg)`;
 
       setTimeout(() => {
-        if (dir !== goalieChoice) {
-          goalsScored++;
-          document.getElementById('goal-counter').textContent = goalsScored;
-          status.innerHTML = '<strong class="text-amber-300">⚽ GOOOAAAL! Messi-style finish for Atharva!</strong>';
+        const playerName = getStrikerName();
+        if (zone !== goalieZone) {
+          currentStreak++;
+          document.getElementById('goal-counter').textContent = currentStreak;
+          net.classList.add('net-ripple');
+          setTimeout(() => net.classList.remove('net-ripple'), 300);
+
+          if (currentStreak > personalBest) {
+            personalBest = currentStreak;
+            localStorage.setItem('atharva7_best_streak', String(personalBest));
+            document.getElementById('best-counter').textContent = personalBest;
+          }
+
+          status.innerHTML = `<strong class="text-amber-300">⚽ GOOOAAAL! ${currentStreak} in a row for ${playerName}!</strong>`;
           playFanfare();
           if (typeof confetti === 'function') {
             confetti({ particleCount: 45, spread: 55, gravity: 0.75, origin: { y: 0.75 } });
           }
+          syncScoreToFirebase(playerName, currentStreak);
         } else {
-          status.innerHTML = '<span class="text-rose-300">🧤 Saved by the keeper! Try another corner!</span>';
-          playTone(220, 'sawtooth', 0.25);
+          const endedStreak = currentStreak;
+          currentStreak = 0;
+          document.getElementById('goal-counter').textContent = '0';
+          status.innerHTML = endedStreak > 0
+            ? `<span class="text-rose-300">🧤 SAVED! Streak of ${endedStreak} ended — reset to 0!</span>`
+            : `<span class="text-rose-300">🧤 Saved by the keeper! Try another angle!</span>`;
+          playTone(210, 'sawtooth', 0.25);
         }
 
         setTimeout(() => {
-          ball.style.transform = 'translate(0, 0) scale(1)';
-          goalie.style.transform = 'translateX(0)';
+          ball.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+          goalieWrap.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
           isShooting = false;
-        }, 850);
+        }, 780);
       }, 420);
     }
+
+    // Touch Flick / Swipe-to-Shoot on the Pitch
+    let pitchStartX = 0;
+    let pitchStartY = 0;
+    const pitchZone = document.getElementById('pitch-touch-zone');
+    pitchZone.addEventListener('touchstart', (e) => {
+      pitchStartX = e.changedTouches[0].clientX;
+      pitchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    pitchZone.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - pitchStartX;
+      const dy = e.changedTouches[0].clientY - pitchStartY;
+      if (dy < -25) {
+        const clampedX = Math.max(-82, Math.min(82, dx * 0.85));
+        const zone = clampedX < -24 ? 'left' : clampedX > 24 ? 'right' : 'center';
+        shootPenalty(zone, clampedX);
+      }
+    }, { passive: true });
 
     /* --- COUNTDOWN TIMER --- */
     const partyDate = new Date('2026-12-12T13:00:00-05:00').getTime();
@@ -1106,11 +1291,17 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('best-counter').textContent = personalBest;
       const savedMine = JSON.parse(localStorage.getItem('atharva7_my_rsvp') || 'null');
+      const savedStriker = localStorage.getItem('atharva7_striker_name') || (savedMine ? savedMine.name : '');
+      if (savedStriker) {
+        document.getElementById('strikerName').value = savedStriker;
+      }
       if (savedMine) {
         renderVIPPass(savedMine, false);
         document.getElementById('rsvp-subtitle').textContent = "You're already registered on this device! View or edit your pass below.";
       }
+      fetchLeaderboard(false);
     });
 
     function submitRSVP(e) {
@@ -1144,6 +1335,10 @@
 
         localStorage.setItem('atharva7_rsvps', JSON.stringify(existingList));
         localStorage.setItem('atharva7_my_rsvp', JSON.stringify(entry));
+        if (!document.getElementById('strikerName').value.trim()) {
+          document.getElementById('strikerName').value = name;
+          saveStrikerName();
+        }
 
         btn.disabled = false;
         btn.textContent = '🚀 Send RSVP & Unlock VIP Ticket';
